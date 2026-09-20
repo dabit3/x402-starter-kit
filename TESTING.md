@@ -472,8 +472,10 @@ Expected: HTTP 402 with a v2 body shaped like
 
 Step 2 — pay it: sign an `exact`-scheme payment for 5000 USDC atoms
 ($0.005) on `eip155:8453` to the `payTo` address, then retry the POST with the
-`X-PAYMENT` header your x402 client library produces. A successful payment
-returns the page's cleaned text as JSON.
+payment payload in the `PAYMENT-SIGNATURE` header your x402 v2 client library
+produces (the legacy v1 `X-PAYMENT` header is ignored by this endpoint and
+yields another 402). A successful payment returns the page's cleaned text as
+JSON.
 
 This exercises the full client path — challenge parsing, EIP-3009 signing,
 header construction, and retry — against a live mainnet service.
