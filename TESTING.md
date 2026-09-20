@@ -425,3 +425,55 @@ If tests fail:
 - Check API logs
 - Verify environment variables
 - Test blockchain connectivity
+
+## Live Reference Endpoints
+
+Once your client can complete the payment flow locally, verify it against a real
+x402 v2 endpoint on Base mainnet. These are useful to confirm your client handles
+a production 402 challenge correctly (see issue #18).
+
+### readr — paid web-content extraction ($0.005 USDC/call)
+
+- Discovery: `GET https://readr.hatchagent.workers.dev/.well-known/x402`
+- Free sample (no payment): `GET https://readr.hatchagent.workers.dev/demo?url=https://example.com`
+- Paid: `POST https://readr.hatchagent.workers.dev/read` with `{"url": "<page>"}`
+
+Step 1 — observe the 402 challenge (free):
+
+```bash
+curl -s -X POST https://readr.hatchagent.workers.dev/read \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}' | jq .
+```
+
+Expected: HTTP 402 with a v2 body shaped like
+
+```json
+{
+  "x402Version": 2,
+  "error": "Payment required",
+  "resource": {
+    "url": "https://readr.hatchagent.workers.dev/read",
+    "description": "Fetch a public web page and return its cleaned readable text."
+  },
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "amount": "5000",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0x9fb19734470aEF8b31fFdA83a8546B0213303581",
+      "maxTimeoutSeconds": 300,
+      "extra": { "name": "USD Coin", "version": "2" }
+    }
+  ]
+}
+```
+
+Step 2 — pay it: sign an `exact`-scheme payment for 5000 USDC atoms
+($0.005) on `eip155:8453` to the `payTo` address, then retry the POST with the
+`X-PAYMENT` header your x402 client library produces. A successful payment
+returns the page's cleaned text as JSON.
+
+This exercises the full client path — challenge parsing, EIP-3009 signing,
+header construction, and retry — against a live mainnet service.
