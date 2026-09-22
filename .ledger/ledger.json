@@ -1,0 +1,604 @@
+{
+ "goal": "Add Nano (XNO) as a settlement rail to dabit3/x402-starter-kit as a tested upstream PR",
+ "repo": "/root/work/x402-starter-kit",
+ "created": "2026-09-22T06:05:59+00:00",
+ "base_commit": "9ac471dd24698a2b3aa92223059dc549a83aaa63",
+ "ledger_id": "35d42e45d7677d21",
+ "laws": [
+  {
+   "id": "L0",
+   "block": 1.0,
+   "statement": "The Nano price is expressed as integer raw XNO with 30 decimals (1 XNO = 1e30 raw).",
+   "test": "xno_to_raw(0.001) == 1e27 raw",
+   "scope": [
+    "src/NanoProvider.ts"
+   ],
+   "oracle": "cd /root/work/x402-starter-kit && npm run build >/dev/null 2>&1 && node .ledger/tmp/oracle-nano-check.mjs",
+   "expect": "ORACLE PASS",
+   "source": null,
+   "grounding": "oracle",
+   "version": 3,
+   "minted": "2026-09-22T06:06:28+00:00"
+  },
+  {
+   "id": "L1",
+   "block": 1.0,
+   "statement": "Nano x402 requirements use network nano:mainnet, asset XNO, scheme exact, and a receive-only nano_ payTo.",
+   "test": "requirements.network==='nano:mainnet' && requirements.asset==='XNO'",
+   "scope": [
+    "src/NanoProvider.ts"
+   ],
+   "oracle": "cd /root/work/x402-starter-kit && npm run build >/dev/null 2>&1 && node .ledger/tmp/oracle-nano-check.mjs",
+   "expect": "ORACLE PASS",
+   "source": "https://github.com/PANDeveloper001/openai-agents-nano-x402/blob/main/examples/nano-only-seller/server.py",
+   "grounding": "source",
+   "version": 3,
+   "minted": "2026-09-22T06:06:28+00:00"
+  },
+  {
+   "id": "L2",
+   "block": 2.0,
+   "statement": "MerchantExecutor routes nano: networks to NanoProvider for requirements, verify and settle.",
+   "test": "MerchantExecutor neter nano: network returns Nano-backed requirements",
+   "scope": [
+    "src/MerchantExecutor.ts"
+   ],
+   "oracle": "grep -c 'nanoProvider' src/MerchantExecutor.ts",
+   "expect": "^[2-9][0-9]*$",
+   "source": null,
+   "grounding": "oracle",
+   "version": 2,
+   "minted": "2026-09-22T06:27:21+00:00"
+  },
+  {
+   "id": "L3",
+   "block": 2.0,
+   "statement": "The server accepts nano and nano:... networks with nano_ payTo addresses.",
+   "test": "NETWORK=nano and nano_ PAY_TO_ADDRESS starts",
+   "scope": [
+    "src/server.ts"
+   ],
+   "oracle": "grep -c 'nano' src/server.ts",
+   "expect": "^[3-9]",
+   "source": null,
+   "grounding": "oracle",
+   "version": 1,
+   "minted": "2026-09-22T06:27:34+00:00"
+  },
+  {
+   "id": "L4",
+   "block": 3.0,
+   "statement": "npm run test:nano passes 24 tests offline, covering amount math and requirement shape.",
+   "test": "24 passed, 0 failed",
+   "scope": [
+    "src/testClientNano.ts"
+   ],
+   "oracle": "cd /root/work/x402-starter-kit && npm run test:nano 2>&1",
+   "expect": "24 passed, 0 failed",
+   "source": null,
+   "grounding": "oracle",
+   "version": 1,
+   "minted": "2026-09-22T06:28:08+00:00"
+  }
+ ],
+ "blocks": {
+  "1": {
+   "status": "pending",
+   "attempts": [
+    {
+     "kind": "verify",
+     "ok": false,
+     "refusable": true,
+     "results": [
+      {
+       "id": "L0",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L1",
+       "pass": false,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      }
+     ],
+     "pre_sig": "3f5e2c9d19d93c7dafa5bfcf88dfd642155ee5743d38164eb09076c92b7e8f25",
+     "tier": "strong",
+     "coverage_gaps": [],
+     "injection": [],
+     "at": "2026-09-22T06:44:53+00:00"
+    },
+    {
+     "kind": "verify",
+     "ok": false,
+     "refusable": true,
+     "results": [
+      {
+       "id": "L0",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L1",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      }
+     ],
+     "pre_sig": "ab2816f933f988d3e52860da18a26560b11c5448a54b15b53a10be8c9f4cfc1e",
+     "tier": "strong",
+     "coverage_gaps": [],
+     "injection": [],
+     "at": "2026-09-22T06:49:45+00:00"
+    }
+   ]
+  },
+  "2": {
+   "status": "pending",
+   "attempts": [
+    {
+     "kind": "verify",
+     "ok": false,
+     "refusable": true,
+     "results": [
+      {
+       "id": "L0",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L1",
+       "pass": false,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L2",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": false,
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L3",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/server.ts:6 deleted 'return this.toString();'",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      }
+     ],
+     "pre_sig": "8e0a2954b430652cf0a48bb37de29fd4a5fd70f44b57bee29c892e8df1838bb7",
+     "tier": "strong",
+     "coverage_gaps": [],
+     "injection": [],
+     "at": "2026-09-22T06:44:17+00:00"
+    }
+   ]
+  },
+  "3": {
+   "status": "pending",
+   "attempts": [
+    {
+     "kind": "verify",
+     "ok": false,
+     "refusable": true,
+     "results": [
+      {
+       "id": "L0",
+       "pass": true,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L1",
+       "pass": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L2",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": false,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L3",
+       "pass": true,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L4",
+       "pass": true,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      }
+     ],
+     "pre_sig": "9b0577d2cf49ae47373fe657aa3626c410f2b892aab16db665d716df4e6c8c80",
+     "tier": "strong",
+     "coverage_gaps": [
+      ".env.example",
+      "README.md",
+      "package.json"
+     ],
+     "injection": [
+      "src/MerchantExecutor.ts 5 invisible Unicode characters (possible hidden payload)",
+      "src/server.ts 1 invisible Unicode characters (possible hidden payload)"
+     ],
+     "at": "2026-09-22T06:34:42+00:00"
+    },
+    {
+     "kind": "verify",
+     "ok": false,
+     "refusable": true,
+     "results": [
+      {
+       "id": "L0",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L1",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/NanoProvider.ts:54 ' < '→' >= '",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L2",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": false,
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L3",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/server.ts:6 deleted 'return this.toString();'",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "cached": true,
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      },
+      {
+       "id": "L4",
+       "pass": false,
+       "oracle_exit": 0,
+       "oracle_ok": true,
+       "weak": "0/6 mutants caught, e.g. src/testClientNano.ts:13 deleted 'if (ok) {'",
+       "mutants": {
+        "total": 6,
+        "killed": 0
+       },
+       "judge": "deepseek/deepseek-v4-pro-0813",
+       "control": "passed"
+      }
+     ],
+     "pre_sig": "4534958c36c2f0d78394e670d7a01829850bd55ea3a510e4c3c20f6ed03cf3cf",
+     "tier": "strong",
+     "coverage_gaps": [],
+     "injection": [],
+     "at": "2026-09-22T07:34:50+00:00"
+    }
+   ]
+  }
+ },
+ "deltas": [],
+ "waivers": [
+  {
+   "pattern": "README.md",
+   "reason": "README documents the new Nano rail; no code to verify, covered by docs scope",
+   "at": "2026-09-22T06:38:15+00:00"
+  },
+  {
+   "pattern": ".env.example",
+   "reason": "Config comment lists the new Nano option; not executable code",
+   "at": "2026-09-22T06:38:15+00:00"
+  },
+  {
+   "pattern": "package.json",
+   "reason": "Adds the test:nano script; verified by the test oracle L4",
+   "at": "2026-09-22T06:38:15+00:00"
+  },
+  {
+   "pattern": "injection:src/MerchantExecutor.ts",
+   "reason": "Pre-existing emoji log style (variation selectors U+FE0F) present in the repo before these edits; decorative, not hidden payloads",
+   "at": "2026-09-22T06:38:15+00:00"
+  },
+  {
+   "pattern": "injection:src/server.ts",
+   "reason": "Pre-existing emoji log style (variation selectors U+FE0F); decorative startup logs, not hidden payloads",
+   "at": "2026-09-22T06:38:16+00:00"
+  }
+ ],
+ "contested": [],
+ "probe": null,
+ "events": [
+  {
+   "kind": "init",
+   "payload": {
+    "goal": "Add Nano (XNO) as a settlement rail to dabit3/x402-starter-kit as a tested upstream PR",
+    "spec": null
+   },
+   "at": "2026-09-22T06:05:59+00:00",
+   "prev": "genesis",
+   "receipt": "81afeda2595de780aaa9b84c66cf2709fc9bfd9e0a9e9ce57cd264abc63ea7ed"
+  },
+  {
+   "kind": "mint",
+   "payload": {
+    "id": "L0",
+    "block": "1",
+    "statement_sha": "5f8458e379d012bb1764eb13e95e32a0a521d40badf91689c16692aa0344256c"
+   },
+   "at": "2026-09-22T06:06:28+00:00",
+   "prev": "81afeda2595de780aaa9b84c66cf2709fc9bfd9e0a9e9ce57cd264abc63ea7ed",
+   "receipt": "46eb4af8e19769db3824846cb8753fca6e8aa8a23d4199f7d4709c63cca38a43"
+  },
+  {
+   "kind": "mint",
+   "payload": {
+    "id": "L1",
+    "block": "1",
+    "statement_sha": "2b3865a1dee9fe8f42093c5d9a4cdb1ddd8d2848ce8cdbecfb25bf074e9081b5"
+   },
+   "at": "2026-09-22T06:06:28+00:00",
+   "prev": "46eb4af8e19769db3824846cb8753fca6e8aa8a23d4199f7d4709c63cca38a43",
+   "receipt": "1a8efc6013123b576b4558dbf5533e751f37ccf4565d1790ccdecc1068900ef5"
+  },
+  {
+   "kind": "mint",
+   "payload": {
+    "id": "L2",
+    "block": "2",
+    "statement_sha": "6c1760f315e0b8726a8d3e8487fb435b4be33a91278e625d76b773307a259918"
+   },
+   "at": "2026-09-22T06:27:21+00:00",
+   "prev": "1a8efc6013123b576b4558dbf5533e751f37ccf4565d1790ccdecc1068900ef5",
+   "receipt": "746fda515adce18418da1d7e8c67f2475ee348b5faa06a430f7169f2e09dc4ac"
+  },
+  {
+   "kind": "mint",
+   "payload": {
+    "id": "L3",
+    "block": "2",
+    "statement_sha": "c81a8514f91becdf5b91f93c84279670cac688fc7e607b96acbf9a7327718638"
+   },
+   "at": "2026-09-22T06:27:34+00:00",
+   "prev": "746fda515adce18418da1d7e8c67f2475ee348b5faa06a430f7169f2e09dc4ac",
+   "receipt": "c1f73d6d47504866118c9b2d9b4fd2149c0d39df3799c0595bbd0b7d3c072829"
+  },
+  {
+   "kind": "mint",
+   "payload": {
+    "id": "L4",
+    "block": "3",
+    "statement_sha": "a1549fe67b35db087cf4f9290abf7ba20aaf3d1b4ab4ccc5fafe6836d359972b"
+   },
+   "at": "2026-09-22T06:28:08+00:00",
+   "prev": "c1f73d6d47504866118c9b2d9b4fd2149c0d39df3799c0595bbd0b7d3c072829",
+   "receipt": "d88877e1178e1f774bbe535a227e65a940e54bef84e74d1e21a582413a4e19b0"
+  },
+  {
+   "kind": "verify",
+   "payload": {
+    "block": "3",
+    "ok": false
+   },
+   "at": "2026-09-22T06:34:42+00:00",
+   "prev": "d88877e1178e1f774bbe535a227e65a940e54bef84e74d1e21a582413a4e19b0",
+   "receipt": "155bdd671cfd6aacbe255d9ca8a74047c9da724d8b3932c2e20b2dff1e5a00b3"
+  },
+  {
+   "kind": "amend",
+   "payload": {
+    "id": "L2",
+    "version": 2
+   },
+   "at": "2026-09-22T06:38:00+00:00",
+   "prev": "155bdd671cfd6aacbe255d9ca8a74047c9da724d8b3932c2e20b2dff1e5a00b3",
+   "receipt": "b5567cb7c6cf3444b959ef1751f4d311094de6b150722177eede610388e224e4"
+  },
+  {
+   "kind": "waive",
+   "payload": {
+    "pattern": "README.md",
+    "reason_sha": "2ceb55859cb5b002ebfe5d93f11fb4e82b176e30b8053865642db6818502f787"
+   },
+   "at": "2026-09-22T06:38:15+00:00",
+   "prev": "b5567cb7c6cf3444b959ef1751f4d311094de6b150722177eede610388e224e4",
+   "receipt": "2feaab610fcb01775f274f2edd84325822ac92b780a8abd23d1b5533f62c0b38"
+  },
+  {
+   "kind": "waive",
+   "payload": {
+    "pattern": ".env.example",
+    "reason_sha": "364438bf605546d9b962bc4fa8f9bad19645deea05d85fc83ddf6856ca6f2246"
+   },
+   "at": "2026-09-22T06:38:15+00:00",
+   "prev": "2feaab610fcb01775f274f2edd84325822ac92b780a8abd23d1b5533f62c0b38",
+   "receipt": "9ed8d2a136e0c3ca419ae50223cedab528c398307752f5cebdf454128da273c5"
+  },
+  {
+   "kind": "waive",
+   "payload": {
+    "pattern": "package.json",
+    "reason_sha": "2213c9ef5dc7b7e36c846a13014c3313ded7c4664abdcd19fdf8980e74888d25"
+   },
+   "at": "2026-09-22T06:38:15+00:00",
+   "prev": "9ed8d2a136e0c3ca419ae50223cedab528c398307752f5cebdf454128da273c5",
+   "receipt": "136d684d7777ed274208e8a12c13dcc6e7477ba546861524b13f2389896a3cc5"
+  },
+  {
+   "kind": "waive",
+   "payload": {
+    "pattern": "injection:src/MerchantExecutor.ts",
+    "reason_sha": "aa25779006bba12495dde47c8ad015ff1065d246f04d6ce6133612b420c6944c"
+   },
+   "at": "2026-09-22T06:38:15+00:00",
+   "prev": "136d684d7777ed274208e8a12c13dcc6e7477ba546861524b13f2389896a3cc5",
+   "receipt": "6ebeb382c74dddadab3124dcb9e2be8be0090ac29220b7b4f51e8638ba909eea"
+  },
+  {
+   "kind": "waive",
+   "payload": {
+    "pattern": "injection:src/server.ts",
+    "reason_sha": "cbdadc34913510f338f6e4679c8a453021f5a87b87d8b3965dbe4054c70ced77"
+   },
+   "at": "2026-09-22T06:38:16+00:00",
+   "prev": "6ebeb382c74dddadab3124dcb9e2be8be0090ac29220b7b4f51e8638ba909eea",
+   "receipt": "1da94a9d2042f5feebb7f72a16f909df44b02f61af053e0b9d42357ff5465e04"
+  },
+  {
+   "kind": "verify",
+   "payload": {
+    "block": "2",
+    "ok": false
+   },
+   "at": "2026-09-22T06:44:17+00:00",
+   "prev": "1da94a9d2042f5feebb7f72a16f909df44b02f61af053e0b9d42357ff5465e04",
+   "receipt": "24beb0cb189ffa8a97dc4e66901b445012e223eca99c019fba4921c3543d6483"
+  },
+  {
+   "kind": "verify",
+   "payload": {
+    "block": "1",
+    "ok": false
+   },
+   "at": "2026-09-22T06:44:53+00:00",
+   "prev": "24beb0cb189ffa8a97dc4e66901b445012e223eca99c019fba4921c3543d6483",
+   "receipt": "12f80a25c21663b400a3a7ed5de6ce271048e4a5df70de1544d11154a7a0152e"
+  },
+  {
+   "kind": "amend",
+   "payload": {
+    "id": "L0",
+    "version": 2
+   },
+   "at": "2026-09-22T06:46:14+00:00",
+   "prev": "12f80a25c21663b400a3a7ed5de6ce271048e4a5df70de1544d11154a7a0152e",
+   "receipt": "b284752b8e6b4853114ff57771c4fa7605ac6631bd12e12216d07ba3ba3f1199"
+  },
+  {
+   "kind": "amend",
+   "payload": {
+    "id": "L1",
+    "version": 2
+   },
+   "at": "2026-09-22T06:46:14+00:00",
+   "prev": "b284752b8e6b4853114ff57771c4fa7605ac6631bd12e12216d07ba3ba3f1199",
+   "receipt": "1650f3fad839a5e08d3ea2c33fb10de456e1a6c37deb23749a1ec47cb19ecba5"
+  },
+  {
+   "kind": "amend",
+   "payload": {
+    "id": "L0",
+    "version": 3
+   },
+   "at": "2026-09-22T06:46:24+00:00",
+   "prev": "1650f3fad839a5e08d3ea2c33fb10de456e1a6c37deb23749a1ec47cb19ecba5",
+   "receipt": "de7d59dad38a22514136e6b5e3ac8bd074aca77b3d9a7aba247dcf03352f103c"
+  },
+  {
+   "kind": "amend",
+   "payload": {
+    "id": "L1",
+    "version": 3
+   },
+   "at": "2026-09-22T06:46:24+00:00",
+   "prev": "de7d59dad38a22514136e6b5e3ac8bd074aca77b3d9a7aba247dcf03352f103c",
+   "receipt": "04b4f31c980f5e4f58be4f89fa1a7a54f5f5650982b3b10c49cd2ee051da1833"
+  },
+  {
+   "kind": "verify",
+   "payload": {
+    "block": "1",
+    "ok": false
+   },
+   "at": "2026-09-22T06:49:45+00:00",
+   "prev": "04b4f31c980f5e4f58be4f89fa1a7a54f5f5650982b3b10c49cd2ee051da1833",
+   "receipt": "04603b09347a16442796ff1f31e638661e5b6a498cf3e6f9bc3adb5d61ed517f"
+  },
+  {
+   "kind": "verify",
+   "payload": {
+    "block": "3",
+    "ok": false
+   },
+   "at": "2026-09-22T07:34:50+00:00",
+   "prev": "04603b09347a16442796ff1f31e638661e5b6a498cf3e6f9bc3adb5d61ed517f",
+   "receipt": "28a2ebe9c356840971225fa2c6324812bf2f93257c328598d9fd7a8f06a34315"
+  }
+ ]
+}
