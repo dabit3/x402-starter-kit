@@ -2,15 +2,15 @@
 
 # x402 Starter Kit
 
-A starter kit for building paid APIs using the x402 v2 payment protocol with support for both EVM and Solana networks.
+A starter kit for building paid APIs using the x402 v2 payment protocol with support for EVM, Solana and Nano (XNO) networks.
 
 ## Overview
 
 This starter kit demonstrates how to build paid APIs using x402 v2. It:
 
 1. Receives API requests
-2. Requires payment (in this example of $0.10 USDC) before processing
-3. Verifies and settles payments through a facilitator (default: [https://x402.org/facilitator](https://docs.cdp.coinbase.com/x402/network-support#x402-org-facilitator) for testnets, or your own local facilitator for mainnets)
+2. Requires payment (in this example of $0.10 USDC, or 0.1 XNO) before processing
+3. Verifies and settles payments through a facilitator (default: [https://x402.org/facilitator](https://docs.cdp.coinbase.com/x402/network-support#x402-org-facilitator) for testnets, or your own local facilitator for mainnets) — or, for Nano, by confirming the exact-amount block on the Nano network (no facilitator needed)
 4. Processes requests (using OpenAI/EigenAI as configurable examples)
 5. Returns responses after payment is confirmed
 
@@ -19,7 +19,7 @@ This starter kit demonstrates how to build paid APIs using x402 v2. It:
 The API consists of four main components:
 
 - **ExampleService**: Example service logic that processes requests using OpenAI or EigenAI (replace with your own service implementation)
-- **MerchantExecutor**: Handles payment requirements, verification, and settlement (supports both EVM and Solana)
+- **MerchantExecutor**: Handles payment requirements, verification, and settlement (supports EVM, Solana and Nano)
 - **Server**: Express HTTP server that orchestrates payment validation and request processing
 - **Facilitator** (optional): Facilitator server for mainnet support or custom networks
 
@@ -180,6 +180,7 @@ npm run test:solana
 | `npm run build` | Build TypeScript |
 | `npm run test` | Run EVM test client |
 | `npm run test:solana` | Run Solana test client |
+| `npm run test:nano` | Run Nano offline unit test (amount math + requirement shape) |
 | `npm run setup:solana` | Setup Solana wallets (create ATAs) |
 | `npm run clean` | Remove build artifacts |
 
@@ -244,6 +245,28 @@ npm run test:solana
 | Polygon | `polygon` | ✅ | ✅ |
 | Avalanche | `avalanche` | ✅ | ✅ |
 | Solana | `solana` | ✅ | ❌ |
+
+### Nano (XNO) — No Facilitator Required
+
+Nano (XNO) is unique among x402 rails: it has **no gas, no smart contracts, no token accounts and no facilitator**. A Nano payment is a confirmed block on the Nano network — verification **is** settlement. The merchant only needs a receive-only `nano_` address (no private key), and the buyer only needs a Nano wallet with a balance.
+
+| Network | Config Value | How Settlement Works |
+|---------|-------------|---------------------|
+| Mainnet | `nano` or `nano:mainnet` | Server confirms exact-amount block via Nano RPC |
+| Test Network | `nano:testnet` | Same flow against your own test node (`RPC_URL` is required; the default node is mainnet) |
+
+**How a Nano payment is bound to an order.** A Nano block carries no memo, so a bare "confirmed send of the right amount" would let any payer claim any order. Each 402 therefore issues an order (`extra.orderId`, random 128-bit) and a commitment `SHA-256("xno-binding/v1/rep|" + orderId + "|" + payTo + "|" + amountRaw)` (`extra.representativePubkey`, hex). The buyer signs the send block with that value as its representative (encoded as a `nano_` account) and submits `blockHash` and `orderId`. The server checks the block is confirmed, pays exactly `amount` to `payTo`, carries the commitment, then claims the block hash one-to-one with the order in a persistent store (`NANO_STATE_FILE`, default `.nano-state.json`; inject your own `NanoOrderStore` for a database) before it counts. Node lookups time out after 10 s, are capped at 64 KB, and a non-loopback `http://` RPC URL is refused. See [xno-call-binding](https://github.com/dhyabi2/xno-call-binding) (option C).
+
+**Or send the signed block unpublished (`payload.block`).** As in the [x402nano exact scheme](https://github.com/x402nano/schemes/blob/main/exact.md), the buyer may instead sign a send block without publishing it and put it in `payload.block` (`type`, `account`, `previous`, `representative`, `balance`, `link`, `signature`, `work`), echoing `accepted.extra.orderId`. The server computes the block's hash itself, refuses a block that is already on the ledger, checks that `link` is `payTo`'s key, that `previous` is the payer's confirmed frontier and that the balance drops by exactly `amount`, claims the hash for the order, publishes it with `process` (the node checks the signature and the work) and counts it only once it is confirmed. No representative commitment is needed on this path, since a block nobody has seen cannot be claimed by someone else. If the node's answer is lost or the block is not confirmed yet, sending the same payment again only waits for it.
+
+**To try Nano:**
+
+```bash
+npm run build
+PAY_TO_ADDRESS=nano_YourNanoAddress NETWORK=nano node dist/server.js
+# Then verify the offline test passes:
+npm run test:nano
+```
 
 ## Usage
 
@@ -324,9 +347,11 @@ x402-starter/
 │   ├── server.ts              # Express server and endpoints
 │   ├── ExampleService.ts      # Example AI service (replace with your own)
 │   ├── MerchantExecutor.ts    # Payment verification & settlement
+│   ├── NanoProvider.ts        # Nano (XNO) settlement provider
 │   ├── facilitator.ts         # Local facilitator server
 │   ├── testClient.ts          # EVM test client
 │   ├── testClientSolana.ts    # Solana test client
+│   ├── testClientNano.ts      # Nano offline test client
 │   ├── setupSolanaWallets.ts   # Solana wallet setup tool
 │   └── x402Types.ts           # Shared types
 ├── env.example                # Example environment configuration
