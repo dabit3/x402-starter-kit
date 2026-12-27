@@ -282,6 +282,59 @@ curl -X POST http://localhost:3000/process \
 
 This returns payment requirements. To complete the flow, use the test clients or implement x402 payment signing.
 
+## Real-world x402 service example
+
+Issue [#15](https://github.com/dabit3/x402-starter-kit/issues/15) tracks a live smart-contract security scanner that demonstrates an agent paying another service over x402. The service is Bug Bounty Intelligence, maintained at [holistis/bug-bounty-intelligence-mcp](https://github.com/holistis/bug-bounty-intelligence-mcp).
+
+- Discovery metadata: https://wazir-x402.duckdns.org/.well-known/x402
+- Paid endpoint: https://wazir-x402.duckdns.org/api/bug-intel
+- OpenAPI document: https://wazir-x402.duckdns.org/openapi.json
+- Price: 5 USDC on Base per scan
+
+Inspect the payment challenge before authorizing anything:
+
+```bash
+curl -i https://wazir-x402.duckdns.org/api/bug-intel
+curl -fsSL https://wazir-x402.duckdns.org/.well-known/x402
+```
+
+A paid request can use the official x402 v2 fetch wrapper. The wrapper makes the first request, reads the HTTP 402 requirements, signs the selected Base payment with the configured account, retries the request with the payment proof, and exposes the settlement response header.
+
+```bash
+npm install @x402/fetch @x402/evm viem
+```
+
+```ts
+import { wrapFetchWithPaymentFromConfig, decodePaymentResponseHeader } from '@x402/fetch';
+import { ExactEvmScheme } from '@x402/evm';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const privateKey = process.env.EVM_PRIVATE_KEY;
+if (!privateKey) throw new Error('Set EVM_PRIVATE_KEY only in a secret manager');
+
+const account = privateKeyToAccount(privateKey as `0x${string}`);
+const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, {
+  schemes: [
+    { network: 'eip155:8453', client: new ExactEvmScheme(account) },
+  ],
+});
+
+const response = await fetchWithPayment(
+  'https://wazir-x402.duckdns.org/api/bug-intel',
+  {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ repo: 'your-org/your-repo' }),
+  },
+);
+
+const report = await response.json();
+const paymentResponse = response.headers.get('PAYMENT-RESPONSE');
+console.log({ status: response.status, report, paymentResponse });
+```
+
+Use a wallet with an explicit spending limit and review the returned payment requirements before signing. Never commit the private key, seed phrase, or recovery phrase. This example is a payment-flow integration reference. It does not guarantee that the remote service is available or that a scan result is correct.
+
 ## How It Works
 
 ### Payment Flow
